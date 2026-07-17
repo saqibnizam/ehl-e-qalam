@@ -1,0 +1,30 @@
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark">اہلِ قلم</span>
+      <span class="brand-sub">اردو کالم</span>
+    </a>
+
+    <div class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">کالم نگار</a>
+
+      @if (auth.isLoggedIn()) {
+        <span class="user-chip">
+          @if (auth.user()?.photoURL) {
+            <img [src]="auth.user()!.photoURL" alt="" />
+          }
+          {{ auth.user()?.displayName || auth.user()?.email }}
+        </span>
+        <button type="button" class="btn ghost" (click)="auth.signOut()">لاگ آؤٹ</button>
+      } @else {
+        <a class="btn" routerLink="/login">لاگ ان</a>
+      }
+    </div>
+  </nav>
+</header>
+
+<main class="site-main">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">اہلِ قلم — اردو کالم نگاروں کا پلیٹ فارم</footer>

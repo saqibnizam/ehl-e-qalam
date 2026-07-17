@@ -1,0 +1,135 @@
+@if (writer.isLoading()) {
+  <div class="empty">لوڈ ہو رہا ہے…</div>
+} @else if (!writer.value()) {
+  <div class="empty">یہ کالم نگار موجود نہیں۔ <a routerLink="/">واپس جائیں</a></div>
+} @else {
+  <header class="writer-head card">
+    @if (writer.value()!.photoURL) {
+      <img class="avatar" [src]="writer.value()!.photoURL" [alt]="writer.value()!.name" />
+    } @else {
+      <span class="avatar avatar-fallback">{{ writer.value()!.name.charAt(0) }}</span>
+    }
+    <div class="writer-meta">
+      <h1 class="page-title">{{ writer.value()!.name }}</h1>
+      @if (writer.value()!.bio) {
+        <p class="muted bio">{{ writer.value()!.bio }}</p>
+      }
+      <p class="muted small">
+        <span class="likes">♥ {{ writer.value()!.likeCount }} پسند</span>
+        <span>·</span>
+        <span>{{ writer.value()!.columnCount }} کالم</span>
+      </p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="error-banner">{{ error() }}</div>
+  }
+
+  <div class="layout">
+    <!-- Column list -->
+    <aside class="column-list card">
+      <h2 class="side-title">کالم</h2>
+      @if (columns.isLoading()) {
+        <p class="muted small pad">لوڈ ہو رہا ہے…</p>
+      } @else if (columns.value()?.length) {
+        <ul>
+          @for (column of columns.value(); track column.id) {
+            <li>
+              <button
+                type="button"
+                class="column-link"
+                [class.active]="column.id === selected()?.id"
+                (click)="select(column.id)"
+              >
+                <span class="column-link-title">{{ column.title }}</span>
+                <span class="column-link-meta">
+                  {{ column.createdAt | urduDate }} · ♥ {{ column.likeCount }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted small pad">ابھی کوئی کالم شائع نہیں ہوا۔</p>
+      }
+    </aside>
+
+    <!-- Selected / latest column -->
+    <section class="reader">
+      @if (selected(); as column) {
+        <article class="column card">
+          <h2 class="column-title">{{ column.title }}</h2>
+          <p class="muted small column-date">{{ column.createdAt | urduDate }}</p>
+          <div class="column-body">{{ column.body }}</div>
+
+          <footer class="column-actions">
+            <button
+              type="button"
+              class="heart"
+              [class.on]="isLiked()"
+              [attr.aria-pressed]="isLiked()"
+              aria-label="پسند کریں"
+              (click)="toggleLike()"
+            >
+              {{ isLiked() ? '♥' : '♡' }} <span>{{ likeCount() }}</span>
+            </button>
+            <span class="muted small">{{ column.commentCount }} تبصرے</span>
+          </footer>
+        </article>
+
+        <!-- Comments -->
+        <section class="comments card">
+          <h3 class="side-title">تبصرے</h3>
+
+          @if (auth.isLoggedIn()) {
+            <form class="comment-form" (ngSubmit)="submitComment()">
+              <textarea
+                rows="3"
+                placeholder="اپنی رائے لکھیں…"
+                [ngModel]="commentText()"
+                (ngModelChange)="commentText.set($event)"
+                name="comment"
+              ></textarea>
+              <button type="submit" class="btn" [disabled]="busy() || !commentText().trim()">
+                {{ busy() ? 'بھیجا جا رہا ہے…' : 'تبصرہ بھیجیں' }}
+              </button>
+            </form>
+          } @else {
+            <p class="muted small pad">تبصرہ کرنے کے لیے <a routerLink="/login">لاگ ان</a> کریں۔</p>
+          }
+
+          @if (comments.isLoading()) {
+            <p class="muted small pad">لوڈ ہو رہا ہے…</p>
+          } @else if (comments.value()?.length) {
+            <ul class="comment-list">
+              @for (comment of comments.value(); track comment.id) {
+                <li class="comment">
+                  @if (comment.photoURL) {
+                    <img class="comment-avatar" [src]="comment.photoURL" alt="" />
+                  } @else {
+                    <span class="comment-avatar avatar-fallback">{{ (comment.displayName || '؟').charAt(0) }}</span>
+                  }
+                  <div class="comment-body">
+                    <p class="comment-head">
+                      <strong>{{ comment.displayName || 'گمنام' }}</strong>
+                      <span class="muted small">{{ comment.createdAt | urduDate }}</span>
+                      @if (canDeleteComment(comment.uid)) {
+                        <button type="button" class="btn danger small" (click)="deleteComment(comment.id)">حذف</button>
+                      }
+                    </p>
+                    <p class="comment-text">{{ comment.text }}</p>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted small pad">ابھی کوئی تبصرہ نہیں۔ پہلا تبصرہ آپ کا ہو!</p>
+          }
+        </section>
+      } @else if (!columns.isLoading()) {
+        <div class="empty card">اس کالم نگار کا کوئی کالم دستیاب نہیں۔</div>
+      }
+    </section>
+  </div>
+}
