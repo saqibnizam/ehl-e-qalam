@@ -4,6 +4,7 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
@@ -44,7 +45,20 @@ export class AuthService {
   }
 
   async signInWithGoogle(): Promise<void> {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (error: any) {
+      if (
+        error?.code === 'auth/popup-blocked' ||
+        error?.code === 'auth/popup-closed-by-user' ||
+        error?.code === 'auth/cancelled-popup-request'
+      ) {
+        // Fallback to redirect if popup is blocked or closed/cancelled
+        await signInWithRedirect(auth, new GoogleAuthProvider());
+      } else {
+        throw error;
+      }
+    }
   }
 
   async signOut(): Promise<void> {

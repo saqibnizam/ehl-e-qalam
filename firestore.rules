@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isLoggedIn() && getUserData().role == 'admin';
+    }
+
+    function isWriter() {
+      return isLoggedIn() && (getUserData().role == 'writer' || getUserData().role == 'admin');
+    }
+
+    // --- Users ---
+    match /users/{uid} {
+      allow read: if isLoggedIn() && (request.auth.uid == uid || getUserData().role == 'admin');
+      allow create: if isLoggedIn() && request.auth.uid == uid;
+      allow update: if isAdmin() || (isLoggedIn() && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+
+    // --- Writers ---
+    match /writers/{writerId} {
+      allow read: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (isWriter() && getUserData().writerId == writerId);
+      allow delete: if isAdmin();
+    }
+
+    // --- Columns ---
+    match /columns/{columnId} {
+      allow read: if true;
+      allow create: if isAdmin() || (isWriter() && request.resource.data.writerId == getUserData().writerId);
+      allow update: if isAdmin() || (isWriter() && resource.data.writerId == getUserData().writerId && request.resource.data.writerId == resource.data.writerId);
+      allow delete: if isAdmin() || (isWriter() && resource.data.writerId == getUserData().writerId);
+
+      // Subcollection: likes
+      match /likes/{uid} {
+        allow read: if true;
+        allow write: if isLoggedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // --- Comments ---
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isLoggedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if false; // Comments cannot be updated as per specifications
+      allow delete: if isAdmin() || (isLoggedIn() && resource.data.uid == request.auth.uid);
+    }
+  }
+}
