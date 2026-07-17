@@ -1,0 +1,281 @@
+<h1 class="page-title">ایڈمن پینل</h1>
+<p class="page-sub">کالم نگار، صارفین کے اختیارات اور تبصروں کا انتظام کریں۔</p>
+
+@if (!auth.ready()) {
+  <div class="empty">لوڈ ہو رہا ہے…</div>
+} @else if (!auth.isAdmin()) {
+  <div class="error-banner">آپ کو اس صفحے تک رسائی حاصل نہیں ہے۔ صرف ایڈمنز ہی یہاں آ سکتے ہیں۔</div>
+} @else {
+  <!-- Navigation Tabs -->
+  <div class="tabs-container">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'writers'"
+      (click)="activeTab.set('writers')"
+    >
+      کالم نگار
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'users'"
+      (click)="activeTab.set('users')"
+    >
+      صارفین اور اختیارات
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'comments'"
+      (click)="activeTab.set('comments')"
+    >
+      تبصرے
+    </button>
+  </div>
+
+  <!-- WRITERS MANAGEMENT TAB -->
+  @if (activeTab() === 'writers') {
+    <div class="tab-content">
+      @if (showWriterForm()) {
+        <div class="card form-card">
+          <h3 class="form-title">
+            {{ editingWriterId() ? 'کالم نگار کی تفصیلات تبدیل کریں' : 'نیا کالم نگار شامل کریں' }}
+          </h3>
+
+          @if (error()) {
+            <div class="error-banner">{{ error() }}</div>
+          }
+
+          <form (ngSubmit)="saveWriter()">
+            <div class="field">
+              <label for="writer-name">نام</label>
+              <input
+                type="text"
+                id="writer-name"
+                name="name"
+                [ngModel]="writerName()"
+                (ngModelChange)="writerName.set($event)"
+                placeholder="کالم نگار کا نام درج کریں…"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="writer-bio">تعارف / بائیو</label>
+              <textarea
+                id="writer-bio"
+                name="bio"
+                rows="4"
+                [ngModel]="writerBio()"
+                (ngModelChange)="writerBio.set($event)"
+                placeholder="کالم نگار کا مختصر تعارف یہاں لکھیں…"
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <label for="writer-uid">گوگل یوزر آئی ڈی (UID) — (اختیاری — اکاؤنٹ منسلک کرنے کے لیے)</label>
+              <input
+                type="text"
+                id="writer-uid"
+                name="uid"
+                [ngModel]="writerUid()"
+                (ngModelChange)="writerUid.set($event)"
+                placeholder="صارف کا گوگل UID یہاں درج کریں…"
+              />
+            </div>
+
+            <div class="field">
+              <label for="writer-photo">تصویر (اپ لوڈ کریں)</label>
+              <input
+                type="file"
+                id="writer-photo"
+                accept="image/*"
+                (change)="onFileSelected($event)"
+              />
+              @if (writerPhotoURL()) {
+                <p class="muted small" style="margin-top: 0.5rem;">
+                  موجودہ تصویر کا لنک: <a [href]="writerPhotoURL()" target="_blank">دیکھیں</a>
+                </p>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn ghost" (click)="cancelWriterForm()" [disabled]="busy()">
+                منسوخ کریں
+              </button>
+              <button type="submit" class="btn" [disabled]="busy() || !writerName().trim()">
+                {{ busy() ? 'انتظار کریں…' : 'محفوظ کریں' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <div class="card section-card">
+        <div class="section-header">
+          <h3 class="section-title">کالم نگاروں کی فہرست</h3>
+          @if (!showWriterForm()) {
+            <button type="button" class="btn" (click)="startAddWriter()">نیا کالم نگار شامل کریں</button>
+          }
+        </div>
+
+        @if (writers.isLoading()) {
+          <div class="empty">لوڈ ہو رہا ہے…</div>
+        } @else if (writers.value()?.length) {
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>تصویر</th>
+                  <th>نام</th>
+                  <th>تعارف</th>
+                  <th>صارف کا لنک (UID)</th>
+                  <th>کالمز تعداد</th>
+                  <th>کل پسندیدگی</th>
+                  <th>عمل</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (w of writers.value(); track w.id) {
+                  <tr>
+                    <td>
+                      @if (w.photoURL) {
+                        <img class="table-avatar" [src]="w.photoURL" [alt]="w.name" />
+                      } @else {
+                        <span class="table-avatar fallback">{{ w.name.charAt(0) }}</span>
+                      }
+                    </td>
+                    <td><strong>{{ w.name }}</strong></td>
+                    <td class="bio-cell">{{ w.bio || '—' }}</td>
+                    <td class="uid-cell"><code>{{ w.uid || 'منسلک نہیں' }}</code></td>
+                    <td>{{ w.columnCount }}</td>
+                    <td>♥ {{ w.likeCount }}</td>
+                    <td>
+                      <div class="action-buttons">
+                        <button type="button" class="btn ghost small" (click)="startEditWriter(w)">ترمیم</button>
+                        <button type="button" class="btn danger small" (click)="deleteWriter(w.id, w.photoURL)" [disabled]="busy()">حذف</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">ابھی تک کوئی کالم نگار شامل نہیں کیا گیا۔</div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- USERS MANAGEMENT TAB -->
+  @if (activeTab() === 'users') {
+    <div class="tab-content">
+      <div class="card section-card">
+        <h3 class="section-title">صارفین اور اختیارات</h3>
+
+        @if (users.isLoading()) {
+          <div class="empty">لوڈ ہو رہا ہے…</div>
+        } @else if (users.value()?.length) {
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>پروفائل</th>
+                  <th>نام</th>
+                  <th>ای میل</th>
+                  <th>اختیار (رول)</th>
+                  <th>منسلک کالم نگار</th>
+                  <th>شامل ہونے کی تاریخ</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of users.value(); track u.uid) {
+                  <tr>
+                    <td>
+                      @if (u.photoURL) {
+                        <img class="table-avatar" [src]="u.photoURL" alt="" />
+                      } @else {
+                        <span class="table-avatar fallback">{{ (u.displayName || '؟').charAt(0) }}</span>
+                      }
+                    </td>
+                    <td><strong>{{ u.displayName || 'گمنام' }}</strong></td>
+                    <td>{{ u.email || '—' }}</td>
+                    <td>
+                      <select class="role-select" [value]="u.role" (change)="changeRole(u, $event)" [disabled]="busy() || u.uid === auth.user()?.uid">
+                        <option value="reader">ریڈر (عام قاری)</option>
+                        <option value="writer">رائٹر (کالم نگار)</option>
+                        <option value="admin">ایڈمن (منتظم)</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select class="writer-link-select" [value]="u.writerId || 'null'" (change)="changeWriterLink(u, $event)" [disabled]="busy()">
+                        <option value="null">کسی کالم نگار سے لنک نہیں</option>
+                        @for (w of writers.value() ?? []; track w.id) {
+                          <option [value]="w.id">{{ w.name }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td>{{ u.createdAt | urduDate }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">کوئی بھی صارف دستیاب نہیں ہے۔</div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- COMMENTS MANAGEMENT TAB -->
+  @if (activeTab() === 'comments') {
+    <div class="tab-content">
+      <div class="card section-card">
+        <h3 class="section-title">حالیہ تبصرے (صرف حذف کرنے کا اختیار)</h3>
+
+        @if (comments.isLoading()) {
+          <div class="empty">لوڈ ہو رہا ہے…</div>
+        } @else if (comments.value()?.length) {
+          <div class="table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>صارف</th>
+                  <th>تبصرہ</th>
+                  <th>تبصرہ کی تاریخ</th>
+                  <th>عمل</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of comments.value(); track c.id) {
+                  <tr>
+                    <td>
+                      <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        @if (c.photoURL) {
+                          <img class="table-avatar small" [src]="c.photoURL" alt="" />
+                        } @else {
+                          <span class="table-avatar fallback small">{{ (c.displayName || '؟').charAt(0) }}</span>
+                        }
+                        <span>{{ c.displayName || 'گمنام' }}</span>
+                      </div>
+                    </td>
+                    <td class="comment-text-cell">{{ c.text }}</td>
+                    <td>{{ c.createdAt | urduDate }}</td>
+                    <td>
+                      <button type="button" class="btn danger small" (click)="deleteComment(c.id, c.columnId)" [disabled]="busy()">حذف</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">کوئی تبصرہ موجود نہیں ہے۔</div>
+        }
+      </div>
+    </div>
+  }
+}

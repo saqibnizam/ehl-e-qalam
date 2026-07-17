@@ -9,6 +9,13 @@
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">کالم نگار</a>
 
       @if (auth.isLoggedIn()) {
+        @if (auth.isWriter()) {
+          <a routerLink="/dashboard" routerLinkActive="active">ڈیش بورڈ</a>
+        }
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active">ایڈمن پینل</a>
+        }
+
         <span class="user-chip">
           @if (auth.user()?.photoURL) {
             <img [src]="auth.user()!.photoURL" alt="" />
