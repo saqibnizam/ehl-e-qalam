@@ -25,61 +25,75 @@ export class AdminPage {
     loader: () => this.data.listWriters(),
   });
 
-  protected readonly showWriterForm = signal(false);
-  protected readonly editingWriterId = signal<string | null>(null);
-  protected readonly writerName = signal('');
-  protected readonly writerBio = signal('');
-  protected readonly writerUid = signal<string | null>(null);
-  protected readonly writerPhotoURL = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  private selectedFile: File | null = null;
+  // ---------- MODAL FOR COMPLETE WRITER PROFILE ----------
+  protected readonly showWriterProfileModal = signal(false);
+  protected readonly selectedUserForModal = signal<UserProfile | null>(null);
+  protected readonly modalName = signal('');
+  protected readonly modalBio = signal('');
+  protected readonly modalTagline = signal('');
+  protected readonly modalFacebook = signal('');
+  protected readonly modalTwitter = signal('');
+  protected readonly modalWebsite = signal('');
+  protected readonly modalPhotoURL = signal<string | null>(null);
+  protected readonly modalPreviousRole = signal<Role>('reader');
+  private modalFileSelected: File | null = null;
 
-  protected onFileSelected(event: any): void {
+  protected openWriterModal(user: UserProfile): void {
+    this.selectedUserForModal.set(user);
+    this.modalPreviousRole.set(user.role);
+
+    this.modalName.set((user as any).name || user.displayName || '');
+    this.modalBio.set((user as any).bio || '');
+    this.modalTagline.set((user as any).tagline || '');
+    this.modalFacebook.set((user as any).facebook || '');
+    this.modalTwitter.set((user as any).twitter || '');
+    this.modalWebsite.set((user as any).website || '');
+    this.modalPhotoURL.set(user.photoURL || null);
+    this.modalFileSelected = null;
+
+    this.showWriterProfileModal.set(true);
+    this.error.set(null);
+  }
+
+  protected closeWriterModal(): void {
+    this.showWriterProfileModal.set(false);
+    this.selectedUserForModal.set(null);
+    this.modalFileSelected = null;
+    this.error.set(null);
+  }
+
+  protected onModalFileSelected(event: any): void {
     const file = event.target.files?.[0];
     if (file) {
-      this.selectedFile = file;
+      this.modalFileSelected = file;
     }
   }
 
-  protected startAddWriter(): void {
-    this.editingWriterId.set(null);
-    this.writerName.set('');
-    this.writerBio.set('');
-    this.writerUid.set('');
-    this.writerPhotoURL.set(null);
-    this.selectedFile = null;
-    this.error.set(null);
-    this.showWriterForm.set(true);
+  protected startEditWriter(writer: any): void {
+    const user: UserProfile = {
+      uid: writer.id,
+      email: writer.email || null,
+      displayName: writer.name || null,
+      photoURL: writer.photoURL || null,
+      role: 'writer',
+      ...writer,
+    };
+    this.openWriterModal(user);
   }
 
-  protected startEditWriter(writer: Writer): void {
-    this.editingWriterId.set(writer.id);
-    this.writerName.set(writer.name);
-    this.writerBio.set(writer.bio);
-    this.writerUid.set(writer.uid || '');
-    this.writerPhotoURL.set(writer.photoURL);
-    this.selectedFile = null;
-    this.error.set(null);
-    this.showWriterForm.set(true);
-  }
+  protected async saveWriterProfile(): Promise<void> {
+    const user = this.selectedUserForModal();
+    if (!user) return;
 
-  protected cancelWriterForm(): void {
-    this.showWriterForm.set(false);
-    this.editingWriterId.set(null);
-    this.writerName.set('');
-    this.writerBio.set('');
-    this.writerUid.set('');
-    this.writerPhotoURL.set(null);
-    this.selectedFile = null;
-    this.error.set(null);
-  }
-
-  protected async saveWriter(): Promise<void> {
-    const name = this.writerName().trim();
-    const bio = this.writerBio().trim();
-    const uidInput = this.writerUid()?.trim() || null;
+    const name = this.modalName().trim();
+    const bio = this.modalBio().trim();
+    const tagline = this.modalTagline().trim() || null;
+    const facebook = this.modalFacebook().trim() || null;
+    const twitter = this.modalTwitter().trim() || null;
+    const website = this.modalWebsite().trim() || null;
 
     if (!name) {
       this.error.set('براہِ کرم نام لکھیں۔');
@@ -90,36 +104,28 @@ export class AdminPage {
     this.error.set(null);
 
     try {
-      let id = this.editingWriterId();
-      let photoURL = this.writerPhotoURL();
-
-      if (id) {
-        // Update existing writer
-        if (this.selectedFile) {
-          photoURL = await this.data.uploadWriterPhoto(id, this.selectedFile);
-        }
-        await this.data.updateWriter(id, {
-          name,
-          bio,
-          uid: uidInput,
-          photoURL,
-        });
-      } else {
-        // Create new writer first
-        id = await this.data.createWriter({
-          name,
-          bio,
-          uid: uidInput,
-          photoURL: null,
-        });
-        if (this.selectedFile) {
-          photoURL = await this.data.uploadWriterPhoto(id, this.selectedFile);
-          await this.data.updateWriter(id, { photoURL });
-        }
+      let photoURL = this.modalPhotoURL();
+      if (this.modalFileSelected) {
+        photoURL = await this.data.uploadWriterPhoto(user.uid, this.modalFileSelected);
       }
 
+      await this.data.updateUserWriterProfile(user.uid, {
+        role: 'writer' satisfies Role,
+        name,
+        displayName: name,
+        bio,
+        tagline,
+        facebook,
+        twitter,
+        website,
+        photoURL,
+        likeCount: (user as any).likeCount ?? 0,
+        columnCount: (user as any).columnCount ?? 0,
+      });
+
+      this.closeWriterModal();
+      this.users.reload();
       this.writers.reload();
-      this.cancelWriterForm();
     } catch (e) {
       console.error(e);
       this.error.set('معلومات محفوظ کرنے میں خرابی پیش آئی۔');
@@ -140,6 +146,7 @@ export class AdminPage {
       }
       await this.data.deleteWriter(id);
       this.writers.reload();
+      this.users.reload();
     } catch (e) {
       console.error(e);
       alert('کالم نگار کو حذف کرنے میں خرابی پیش آئی۔');
@@ -155,30 +162,27 @@ export class AdminPage {
 
   protected async changeRole(user: UserProfile, event: any): Promise<void> {
     const newRole = event.target.value as Role;
-    this.busy.set(true);
-    try {
-      await this.data.setRole(user.uid, newRole, user.writerId || null);
-      this.users.reload();
-    } catch (e) {
-      console.error(e);
-      alert('اختیار تبدیل کرنے میں خرابی پیش آئی۔');
-    } finally {
-      this.busy.set(false);
+    if (newRole === 'writer') {
+      this.openWriterModal(user);
+      // Revert select dropdown value in case they cancel
+      event.target.value = user.role;
+      return;
     }
-  }
 
-  protected async changeWriterLink(user: UserProfile, event: any): Promise<void> {
-    const val = event.target.value;
-    const newWriterId = val === 'null' || !val ? null : val;
-    this.busy.set(true);
-    try {
-      await this.data.setRole(user.uid, user.role, newWriterId);
-      this.users.reload();
-    } catch (e) {
-      console.error(e);
-      alert('کالم نگار سے لنک کرنے میں خرابی پیش آئی۔');
-    } finally {
-      this.busy.set(false);
+    if (confirm('کیا آپ واقعی اس صارف کا اختیار تبدیل کرنا چاہتے ہیں؟')) {
+      this.busy.set(true);
+      try {
+        await this.data.setRole(user.uid, newRole);
+        this.users.reload();
+        this.writers.reload();
+      } catch (e) {
+        console.error(e);
+        alert('اختیار تبدیل کرنے میں خرابی پیش آئی۔');
+      } finally {
+        this.busy.set(false);
+      }
+    } else {
+      event.target.value = user.role;
     }
   }
 
