@@ -24,7 +24,7 @@
         </span>
         <button type="button" class="btn ghost" (click)="auth.signOut()">لاگ آؤٹ</button>
       } @else {
-        <a class="btn" routerLink="/login">لاگ ان</a>
+        <a class="btn btn ghost" routerLink="/login">لاگ ان</a>
       }
 
       <button type="button" class="btn ghost theme-toggle" (click)="toggleDarkMode()" [aria-label]="isDarkMode() ? 'لائٹ موڈ' : 'ڈارک موڈ'" style="padding: 0.4rem; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;">
