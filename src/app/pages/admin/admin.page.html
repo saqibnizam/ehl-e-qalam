@@ -2,7 +2,10 @@
 <p class="page-sub">کالم نگار، صارفین کے اختیارات اور تبصروں کا انتظام کریں۔</p>
 
 @if (!auth.ready()) {
-  <div class="empty">لوڈ ہو رہا ہے…</div>
+  <div class="writing-loader">
+    <span class="hand">✍️</span>
+    <span class="text">لوڈ ہو رہا ہے…</span>
+  </div>
 } @else if (!auth.isAdmin()) {
   <div class="error-banner">آپ کو اس صفحے تک رسائی حاصل نہیں ہے۔ صرف ایڈمنز ہی یہاں آ سکتے ہیں۔</div>
 } @else {
@@ -43,7 +46,10 @@
         </div>
 
         @if (writers.isLoading()) {
-          <div class="empty">لوڈ ہو رہا ہے…</div>
+          <div class="writing-loader">
+            <span class="hand">✍️</span>
+            <span class="text">لوڈ ہو رہا ہے…</span>
+          </div>
         } @else if (writers.value()?.length) {
           <div class="table-wrapper">
             <table class="admin-table">
@@ -98,7 +104,10 @@
         <h3 class="section-title">صارفین اور اختیارات</h3>
 
         @if (users.isLoading()) {
-          <div class="empty">لوڈ ہو رہا ہے…</div>
+          <div class="writing-loader">
+            <span class="hand">✍️</span>
+            <span class="text">لوڈ ہو رہا ہے…</span>
+          </div>
         } @else if (users.value()?.length) {
           <div class="table-wrapper">
             <table class="admin-table">
@@ -150,7 +159,10 @@
         <h3 class="section-title">حالیہ تبصرے (صرف حذف کرنے کا اختیار)</h3>
 
         @if (comments.isLoading()) {
-          <div class="empty">لوڈ ہو رہا ہے…</div>
+          <div class="writing-loader">
+            <span class="hand">✍️</span>
+            <span class="text">لوڈ ہو رہا ہے…</span>
+          </div>
         } @else if (comments.value()?.length) {
           <div class="table-wrapper">
             <table class="admin-table">
