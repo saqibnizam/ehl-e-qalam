@@ -22,7 +22,10 @@ export class AuthService {
   readonly role = computed<Role>(() => this.profile()?.role ?? 'reader');
   readonly isAdmin = computed(() => this.role() === 'admin');
   readonly isWriter = computed(() => this.role() === 'writer' || this.isAdmin());
-  readonly writerId = computed(() => this.profile()?.writerId ?? null);
+  readonly writerId = computed(() => {
+    const p = this.profile();
+    return (p && (p.role === 'writer' || p.role === 'admin')) ? p.uid : null;
+  });
 
   private resolveReady!: () => void;
   private readonly readyPromise = new Promise<void>((r) => (this.resolveReady = r));
@@ -80,7 +83,6 @@ export class AuthService {
       displayName: user.displayName,
       photoURL: user.photoURL,
       role: 'reader',
-      writerId: null,
     };
     await setDoc(ref, { ...profile, createdAt: serverTimestamp() });
     return profile;

@@ -37,87 +37,9 @@
   <!-- WRITERS MANAGEMENT TAB -->
   @if (activeTab() === 'writers') {
     <div class="tab-content">
-      @if (showWriterForm()) {
-        <div class="card form-card">
-          <h3 class="form-title">
-            {{ editingWriterId() ? 'کالم نگار کی تفصیلات تبدیل کریں' : 'نیا کالم نگار شامل کریں' }}
-          </h3>
-
-          @if (error()) {
-            <div class="error-banner">{{ error() }}</div>
-          }
-
-          <form (ngSubmit)="saveWriter()">
-            <div class="field">
-              <label for="writer-name">نام</label>
-              <input
-                type="text"
-                id="writer-name"
-                name="name"
-                [ngModel]="writerName()"
-                (ngModelChange)="writerName.set($event)"
-                placeholder="کالم نگار کا نام درج کریں…"
-                required
-              />
-            </div>
-
-            <div class="field">
-              <label for="writer-bio">تعارف / بائیو</label>
-              <textarea
-                id="writer-bio"
-                name="bio"
-                rows="4"
-                [ngModel]="writerBio()"
-                (ngModelChange)="writerBio.set($event)"
-                placeholder="کالم نگار کا مختصر تعارف یہاں لکھیں…"
-              ></textarea>
-            </div>
-
-            <div class="field">
-              <label for="writer-uid">گوگل یوزر آئی ڈی (UID) — (اختیاری — اکاؤنٹ منسلک کرنے کے لیے)</label>
-              <input
-                type="text"
-                id="writer-uid"
-                name="uid"
-                [ngModel]="writerUid()"
-                (ngModelChange)="writerUid.set($event)"
-                placeholder="صارف کا گوگل UID یہاں درج کریں…"
-              />
-            </div>
-
-            <div class="field">
-              <label for="writer-photo">تصویر (اپ لوڈ کریں)</label>
-              <input
-                type="file"
-                id="writer-photo"
-                accept="image/*"
-                (change)="onFileSelected($event)"
-              />
-              @if (writerPhotoURL()) {
-                <p class="muted small" style="margin-top: 0.5rem;">
-                  موجودہ تصویر کا لنک: <a [href]="writerPhotoURL()" target="_blank">دیکھیں</a>
-                </p>
-              }
-            </div>
-
-            <div class="form-actions">
-              <button type="button" class="btn ghost" (click)="cancelWriterForm()" [disabled]="busy()">
-                منسوخ کریں
-              </button>
-              <button type="submit" class="btn" [disabled]="busy() || !writerName().trim()">
-                {{ busy() ? 'انتظار کریں…' : 'محفوظ کریں' }}
-              </button>
-            </div>
-          </form>
-        </div>
-      }
-
       <div class="card section-card">
         <div class="section-header">
           <h3 class="section-title">کالم نگاروں کی فہرست</h3>
-          @if (!showWriterForm()) {
-            <button type="button" class="btn" (click)="startAddWriter()">نیا کالم نگار شامل کریں</button>
-          }
         </div>
 
         @if (writers.isLoading()) {
@@ -130,7 +52,7 @@
                   <th>تصویر</th>
                   <th>نام</th>
                   <th>تعارف</th>
-                  <th>صارف کا لنک (UID)</th>
+                  <th>یوزر آئی ڈی (UID)</th>
                   <th>کالمز تعداد</th>
                   <th>کل پسندیدگی</th>
                   <th>عمل</th>
@@ -148,7 +70,7 @@
                     </td>
                     <td><strong>{{ w.name }}</strong></td>
                     <td class="bio-cell">{{ w.bio || '—' }}</td>
-                    <td class="uid-cell"><code>{{ w.uid || 'منسلک نہیں' }}</code></td>
+                    <td class="uid-cell"><code>{{ w.id }}</code></td>
                     <td>{{ w.columnCount }}</td>
                     <td>♥ {{ w.likeCount }}</td>
                     <td>
@@ -186,7 +108,6 @@
                   <th>نام</th>
                   <th>ای میل</th>
                   <th>اختیار (رول)</th>
-                  <th>منسلک کالم نگار</th>
                   <th>شامل ہونے کی تاریخ</th>
                 </tr>
               </thead>
@@ -207,14 +128,6 @@
                         <option value="reader">ریڈر (عام قاری)</option>
                         <option value="writer">رائٹر (کالم نگار)</option>
                         <option value="admin">ایڈمن (منتظم)</option>
-                      </select>
-                    </td>
-                    <td>
-                      <select class="writer-link-select" [value]="u.writerId || 'null'" (change)="changeWriterLink(u, $event)" [disabled]="busy()">
-                        <option value="null">کسی کالم نگار سے لنک نہیں</option>
-                        @for (w of writers.value() ?? []; track w.id) {
-                          <option [value]="w.id">{{ w.name }}</option>
-                        }
                       </select>
                     </td>
                     <td>{{ u.createdAt | urduDate }}</td>
@@ -275,6 +188,127 @@
         } @else {
           <div class="empty">کوئی تبصرہ موجود نہیں ہے۔</div>
         }
+      </div>
+    </div>
+  }
+
+  <!-- COMPLETE WRITER PROFILE MODAL -->
+  @if (showWriterProfileModal()) {
+    <div class="modal-overlay">
+      <div class="modal-container">
+        <h3 class="form-title" style="border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-top: 0; margin-bottom: 1.5rem;">
+          کالم نگار کی پروفائل مکمل کریں
+        </h3>
+
+        @if (error()) {
+          <div class="error-banner">{{ error() }}</div>
+        }
+
+        <form (ngSubmit)="saveWriterProfile()">
+          <div class="field">
+            <label for="modal-writer-name">پورا نام (Full Name)</label>
+            <input
+              type="text"
+              id="modal-writer-name"
+              name="modalName"
+              [ngModel]="modalName()"
+              (ngModelChange)="modalName.set($event)"
+              placeholder="کالم نگار کا پورا نام درج کریں…"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="modal-writer-bio">تعارف / بائیو (Bio)</label>
+            <textarea
+              id="modal-writer-bio"
+              name="modalBio"
+              rows="4"
+              [ngModel]="modalBio()"
+              (ngModelChange)="modalBio.set($event)"
+              placeholder="کالم نگار کا مختصر تعارف یہاں لکھیں…"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="modal-writer-tagline">مختصر تعارف / ٹیگ لائن (Short Tagline — اختیاری)</label>
+            <input
+              type="text"
+              id="modal-writer-tagline"
+              name="modalTagline"
+              [ngModel]="modalTagline()"
+              (ngModelChange)="modalTagline.set($event)"
+              placeholder="جیسے: کالم نگار، ادیب، شاعر…"
+            />
+          </div>
+
+          <div class="field">
+            <label for="modal-writer-photo">پروفائل تصویر (Profile Image)</label>
+            <input
+              type="file"
+              id="modal-writer-photo"
+              accept="image/*"
+              (change)="onModalFileSelected($event)"
+            />
+            @if (modalPhotoURL()) {
+              <p class="muted small" style="margin-top: 0.5rem; direction: ltr; text-align: left;">
+                موجودہ تصویر کا لنک: <a [href]="modalPhotoURL()" target="_blank">دیکھیں</a>
+              </p>
+            }
+          </div>
+
+          <div style="border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1rem;">
+            <h4 style="margin: 0 0 1rem;">سوشل لنکس (سوشل میڈیا لنکس — اختیاری)</h4>
+
+            <div class="field">
+              <label for="modal-writer-facebook">فیس بک لنک (Facebook)</label>
+              <input
+                type="url"
+                id="modal-writer-facebook"
+                name="modalFacebook"
+                [ngModel]="modalFacebook()"
+                (ngModelChange)="modalFacebook.set($event)"
+                placeholder="https://facebook.com/username"
+                style="direction: ltr; text-align: left;"
+              />
+            </div>
+
+            <div class="field">
+              <label for="modal-writer-twitter">ٹویٹر لنک (Twitter)</label>
+              <input
+                type="url"
+                id="modal-writer-twitter"
+                name="modalTwitter"
+                [ngModel]="modalTwitter()"
+                (ngModelChange)="modalTwitter.set($event)"
+                placeholder="https://twitter.com/username"
+                style="direction: ltr; text-align: left;"
+              />
+            </div>
+
+            <div class="field">
+              <label for="modal-writer-website">ویب سائٹ لنک (Website)</label>
+              <input
+                type="url"
+                id="modal-writer-website"
+                name="modalWebsite"
+                [ngModel]="modalWebsite()"
+                (ngModelChange)="modalWebsite.set($event)"
+                placeholder="https://example.com"
+                style="direction: ltr; text-align: left;"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions" style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 2rem;">
+            <button type="button" class="btn ghost" (click)="closeWriterModal()" [disabled]="busy()">
+              منسوخ کریں
+            </button>
+            <button type="submit" class="btn" [disabled]="busy() || !modalName().trim()">
+              {{ busy() ? 'انتظار کریں…' : 'محفوظ کریں' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   }

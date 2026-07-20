@@ -25,40 +25,92 @@ export class DataService {
   // ---------- Writers ----------
 
   async listWriters(): Promise<Writer[]> {
-    const snap = await getDocs(query(collection(db, 'writers'), orderBy('likeCount', 'desc')));
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Writer);
+    const snap = await getDocs(query(collection(db, 'users'), where('role', '==', 'writer')));
+    const writers = snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        name: data['name'] || data['displayName'] || 'گمنام',
+        photoURL: data['photoURL'] || null,
+        bio: data['bio'] || '',
+        uid: d.id,
+        likeCount: data['likeCount'] || 0,
+        columnCount: data['columnCount'] || 0,
+        createdAt: data['createdAt'],
+        tagline: data['tagline'] || '',
+        facebook: data['facebook'] || '',
+        twitter: data['twitter'] || '',
+        website: data['website'] || '',
+      } as Writer;
+    });
+    writers.sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0));
+    return writers;
   }
 
   async getWriter(id: string): Promise<Writer | null> {
-    const snap = await getDoc(doc(db, 'writers', id));
-    return snap.exists() ? ({ id: snap.id, ...snap.data() } as Writer) : null;
+    const snap = await getDoc(doc(db, 'users', id));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    if (data['role'] !== 'writer' && data['role'] !== 'admin') return null;
+    return {
+      id: snap.id,
+      name: data['name'] || data['displayName'] || 'گمنام',
+      photoURL: data['photoURL'] || null,
+      bio: data['bio'] || '',
+      uid: snap.id,
+      likeCount: data['likeCount'] || 0,
+      columnCount: data['columnCount'] || 0,
+      createdAt: data['createdAt'],
+      tagline: data['tagline'] || '',
+      facebook: data['facebook'] || '',
+      twitter: data['twitter'] || '',
+      website: data['website'] || '',
+    } as Writer;
   }
 
   async createWriter(data: Pick<Writer, 'name' | 'bio' | 'uid' | 'photoURL'>): Promise<string> {
-    const created = await addDoc(collection(db, 'writers'), {
+    // Legacy fallback, write to users collection under data.uid
+    if (data.uid) {
+      await updateDoc(doc(db, 'users', data.uid), {
+        role: 'writer' satisfies Role,
+        name: data.name,
+        bio: data.bio,
+        photoURL: data.photoURL,
+      });
+      return data.uid;
+    }
+    const created = await addDoc(collection(db, 'users'), {
       ...data,
+      role: 'writer' satisfies Role,
       likeCount: 0,
       columnCount: 0,
       createdAt: serverTimestamp(),
     });
-    if (data.uid) await this.linkWriterAccount(data.uid, created.id);
     return created.id;
   }
 
   async updateWriter(id: string, data: Partial<Writer>): Promise<void> {
-    await updateDoc(doc(db, 'writers', id), data);
-    if (data.uid) await this.linkWriterAccount(data.uid, id);
+    await updateDoc(doc(db, 'users', id), data as any);
+  }
+
+  async updateUserWriterProfile(uid: string, data: any): Promise<void> {
+    await updateDoc(doc(db, 'users', uid), data);
   }
 
   /** Removes the writer along with every column, like and comment beneath them. */
   async deleteWriter(id: string): Promise<void> {
     const columns = await this.listColumns(id);
     for (const column of columns) await this.deleteColumn(column.id);
-    await deleteDoc(doc(db, 'writers', id));
-  }
-
-  private async linkWriterAccount(uid: string, writerId: string): Promise<void> {
-    await updateDoc(doc(db, 'users', uid), { role: 'writer' satisfies Role, writerId });
+    await updateDoc(doc(db, 'users', id), {
+      role: 'reader' satisfies Role,
+      bio: null,
+      tagline: null,
+      facebook: null,
+      twitter: null,
+      website: null,
+      likeCount: 0,
+      columnCount: 0,
+    });
   }
 
   // ---------- Columns ----------
@@ -88,7 +140,7 @@ export class DataService {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    await updateDoc(doc(db, 'writers', data.writerId), { columnCount: increment(1) });
+    await updateDoc(doc(db, 'users', data.writerId), { columnCount: increment(1) });
     return created.id;
   }
 
@@ -110,7 +162,7 @@ export class DataService {
     likes.docs.forEach((d) => batch.delete(d.ref));
     comments.docs.forEach((d) => batch.delete(d.ref));
     batch.delete(doc(db, 'columns', id));
-    batch.update(doc(db, 'writers', column.writerId), {
+    batch.update(doc(db, 'users', column.writerId), {
       columnCount: increment(-1),
       likeCount: increment(-column.likeCount),
     });
@@ -139,7 +191,7 @@ export class DataService {
       else tx.set(likeRef, { uid, createdAt: serverTimestamp() });
 
       tx.update(doc(db, 'columns', columnId), { likeCount: increment(delta) });
-      tx.update(doc(db, 'writers', writerId), { likeCount: increment(delta) });
+      tx.update(doc(db, 'users', writerId), { likeCount: increment(delta) });
       return !liked;
     });
   }
@@ -174,8 +226,8 @@ export class DataService {
     return snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as UserProfile);
   }
 
-  async setRole(uid: string, role: Role, writerId: string | null = null): Promise<void> {
-    await updateDoc(doc(db, 'users', uid), { role, writerId });
+  async setRole(uid: string, role: Role): Promise<void> {
+    await updateDoc(doc(db, 'users', uid), { role });
   }
 
   // ---------- Storage ----------

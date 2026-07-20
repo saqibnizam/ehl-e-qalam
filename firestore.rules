@@ -21,7 +21,7 @@ service cloud.firestore {
 
     // --- Users ---
     match /users/{uid} {
-      allow read: if isLoggedIn() && (request.auth.uid == uid || getUserData().role == 'admin');
+      allow read: if (resource != null && resource.data.role == 'writer') || (isLoggedIn() && (request.auth.uid == uid || getUserData().role == 'admin'));
       allow create: if isLoggedIn() && request.auth.uid == uid;
       allow update: if isAdmin() || (isLoggedIn() && request.auth.uid == uid);
       allow delete: if isAdmin();
@@ -38,9 +38,9 @@ service cloud.firestore {
     // --- Columns ---
     match /columns/{columnId} {
       allow read: if true;
-      allow create: if isAdmin() || (isWriter() && request.resource.data.writerId == getUserData().writerId);
-      allow update: if isAdmin() || (isWriter() && resource.data.writerId == getUserData().writerId && request.resource.data.writerId == resource.data.writerId);
-      allow delete: if isAdmin() || (isWriter() && resource.data.writerId == getUserData().writerId);
+      allow create: if isAdmin() || (isWriter() && request.resource.data.writerId == request.auth.uid);
+      allow update: if isAdmin() || (isWriter() && resource.data.writerId == request.auth.uid && request.resource.data.writerId == resource.data.writerId);
+      allow delete: if isAdmin() || (isWriter() && resource.data.writerId == request.auth.uid);
 
       // Subcollection: likes
       match /likes/{uid} {

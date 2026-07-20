@@ -9,9 +9,16 @@ export interface UserProfile {
   displayName: string | null;
   photoURL: string | null;
   role: Role;
-  /** Set when role is 'writer' — links the account to its writer profile. */
-  writerId?: string | null;
   createdAt?: Timestamp;
+  // Writer-specific fields on the user document
+  name?: string;
+  bio?: string;
+  tagline?: string | null;
+  facebook?: string | null;
+  twitter?: string | null;
+  website?: string | null;
+  likeCount?: number;
+  columnCount?: number;
 }
 
 export interface Writer {
@@ -25,6 +32,10 @@ export interface Writer {
   likeCount: number;
   columnCount: number;
   createdAt?: Timestamp;
+  tagline?: string | null;
+  facebook?: string | null;
+  twitter?: string | null;
+  website?: string | null;
 }
 
 export interface Column {
