@@ -11,6 +11,17 @@
   --shadow: 0 1px 2px rgb(27 27 31 / 6%), 0 8px 24px rgb(27 27 31 / 6%);
 }
 
+body.dark {
+  --ink: #e2e2e9;
+  --ink-soft: #a3a3b3;
+  --paper: #121214;
+  --surface: #1e1e24;
+  --line: #33333d;
+  --accent: #ff6b7e;
+  --accent-soft: #3a1e22;
+  --shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 8px 24px rgb(0 0 0 / 40%);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -51,7 +62,7 @@ app-root {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgb(251 249 244 / 88%);
+  background: var(--paper);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -240,4 +251,55 @@ label {
   padding: 0.5rem 1rem;
   margin-bottom: 1rem;
   font-size: 0.9rem;
+}
+
+// ---------- Writing Hand Loader ----------
+
+.writing-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 3rem 1rem;
+  width: 100%;
+  text-align: center;
+
+  .hand {
+    font-size: 3.5rem;
+    display: inline-block;
+    animation: write-move 1.5s infinite ease-in-out;
+    transform-origin: bottom center;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .text {
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+}
+
+@keyframes write-move {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate(-8px, -4px) rotate(-10deg);
+  }
+  30% {
+    transform: translate(4px, -2px) rotate(5deg);
+  }
+  45% {
+    transform: translate(-6px, -4px) rotate(-8deg);
+  }
+  60% {
+    transform: translate(2px, -1px) rotate(3deg);
+  }
+  75% {
+    transform: translate(-4px, -3px) rotate(-5deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
 }

@@ -1,5 +1,8 @@
 @if (writer.isLoading()) {
-  <div class="empty">لوڈ ہو رہا ہے…</div>
+  <div class="writing-loader">
+    <span class="hand">✍️</span>
+    <span class="text">لوڈ ہو رہا ہے…</span>
+  </div>
 } @else if (!writer.value()) {
   <div class="empty">یہ کالم نگار موجود نہیں۔ <a routerLink="/">واپس جائیں</a></div>
 } @else {
@@ -31,7 +34,10 @@
     <aside class="column-list card">
       <h2 class="side-title">کالم</h2>
       @if (columns.isLoading()) {
-        <p class="muted small pad">لوڈ ہو رہا ہے…</p>
+        <div class="writing-loader small" style="padding: 1rem 0.5rem;">
+          <span class="hand" style="font-size: 1.8rem; margin-bottom: 0.2rem;">✍️</span>
+          <span class="text" style="font-size: 0.8rem;">لوڈ ہو رہا ہے…</span>
+        </div>
       } @else if (columns.value()?.length) {
         <ul>
           @for (column of columns.value(); track column.id) {
@@ -100,7 +106,10 @@
           }
 
           @if (comments.isLoading()) {
-            <p class="muted small pad">لوڈ ہو رہا ہے…</p>
+            <div class="writing-loader small" style="padding: 1rem 0.5rem;">
+              <span class="hand" style="font-size: 1.8rem; margin-bottom: 0.2rem;">✍️</span>
+              <span class="text" style="font-size: 0.8rem;">لوڈ ہو رہا ہے…</span>
+            </div>
           } @else if (comments.value()?.length) {
             <ul class="comment-list">
               @for (comment of comments.value(); track comment.id) {

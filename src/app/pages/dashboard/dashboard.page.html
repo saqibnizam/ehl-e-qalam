@@ -2,7 +2,10 @@
 <p class="page-sub">اپنے کالم شائع کریں، ان میں ترمیم کریں یا حذف کریں۔</p>
 
 @if (!auth.ready()) {
-  <div class="empty">لوڈ ہو رہا ہے…</div>
+  <div class="writing-loader">
+    <span class="hand">✍️</span>
+    <span class="text">لوڈ ہو رہا ہے…</span>
+  </div>
 } @else if (!auth.isWriter()) {
   <div class="error-banner">آپ کو اس صفحے تک رسائی حاصل نہیں ہے۔</div>
 } @else {
@@ -105,7 +108,10 @@
         </div>
 
         @if (columns.isLoading()) {
-          <div class="empty">لوڈ ہو رہا ہے…</div>
+          <div class="writing-loader">
+            <span class="hand">✍️</span>
+            <span class="text">لوڈ ہو رہا ہے…</span>
+          </div>
         } @else if (columns.value()?.length) {
           <div class="table-wrapper">
             <table class="dashboard-table">

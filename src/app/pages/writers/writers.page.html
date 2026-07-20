@@ -2,7 +2,10 @@
 <p class="page-sub">کسی کالم نگار کو منتخب کریں اور اُن کے کالم پڑھیں۔</p>
 
 @if (writers.isLoading()) {
-  <div class="empty">لوڈ ہو رہا ہے…</div>
+  <div class="writing-loader">
+    <span class="hand">✍️</span>
+    <span class="text">لوڈ ہو رہا ہے…</span>
+  </div>
 } @else if (writers.error()) {
   <div class="error-banner">کالم نگار لوڈ نہیں ہو سکے۔ براہِ کرم دوبارہ کوشش کریں۔</div>
 } @else if (writers.value()?.length) {
@@ -17,8 +20,8 @@
 
         <span class="writer-name">{{ writer.name }}</span>
 
-        @if (writer.bio) {
-          <span class="writer-bio">{{ writer.bio }}</span>
+        @if (writer.tagline) {
+          <span class="writer-bio">{{ writer.tagline }}</span>
         }
 
         <span class="writer-stats">

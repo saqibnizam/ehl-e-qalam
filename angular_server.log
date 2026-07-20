@@ -1,0 +1,28 @@
+
+> ehl-e-qalam@0.0.0 start
+> ng serve
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names          |  Raw size
+main.js             | main           |  14.73 kB |
+styles.css          | styles         |   5.07 kB |
+chunk-Y3PI2L6R.js   | -              |   3.85 kB |
+chunk-ECGCJ3JF.js   | -              |   1.70 kB |
+
+                    | Initial total  |  25.34 kB
+
+Lazy chunk files    | Names          |  Raw size
+chunk-2QUIXVGJ.js   | admin-page     |  69.47 kB |
+chunk-TDEF2RA6.js   | writer-page    |  42.50 kB |
+chunk-GUCIYJNO.js   | dashboard-page |  42.14 kB |
+chunk-VHZPQ6SQ.js   | writers-page   |  12.68 kB |
+chunk-46IXYVZJ.js   | -              |   8.03 kB |
+chunk-FIZF33I5.js   | login-page     |   7.32 kB |
+chunk-DV2DF4TN.js   | -              | 885 bytes |
+
+Application bundle generation complete. [3.483 seconds] - 2026-07-20T12:36:29.239Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:4200/
