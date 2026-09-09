@@ -1,27 +1,108 @@
-.select-card {
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
+// ---------- Dashboard Header Hero ----------
 
-  label {
-    display: block;
-    margin-bottom: 0.5rem;
-    font-size: 0.95rem;
+.dashboard-hero {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto 2rem;
+  padding-block: 0.5rem;
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.15rem 1.1rem;
+    border-radius: 999px;
+    margin-bottom: 0.6rem;
+    border: 1px solid rgba(139, 30, 47, 0.15);
   }
 }
 
-.writer-head {
+// ---------- Select Card for Admin Selection ----------
+
+.select-card {
+  padding: 1.8rem;
+  margin-bottom: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: relative;
+
+  &.admin-special-card {
+    border-right: 4px solid var(--accent);
+  }
+
+  .admin-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1.2rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    padding: 0.1rem 0.6rem;
+    border-radius: 4px;
+  }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    margin-bottom: 0.8rem;
+    color: var(--ink);
+  }
+}
+
+.select-wrapper {
+  position: relative;
+  width: 100%;
+
+  select {
+    width: 100%;
+    padding-left: 2.5rem;
+    cursor: pointer;
+    appearance: none;
+    background: var(--surface);
+  }
+
+  .select-arrow {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    pointer-events: none;
+  }
+}
+
+// ---------- Refined Writer Head for Dashboard ----------
+
+.writer-head-dashboard {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
+  gap: 2rem;
+  padding: 2.2rem;
+  margin-bottom: 2.5rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-light);
+  box-shadow: var(--shadow);
+
+  .avatar-container {
+    position: relative;
+    flex-shrink: 0;
+  }
 
   .avatar {
-    width: 80px;
-    height: 80px;
+    width: 86px;
+    height: 86px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid var(--line);
+    border: 3px solid var(--accent-soft);
+    box-shadow: var(--shadow-sm);
   }
 
   .avatar-fallback {
@@ -30,72 +111,154 @@
     justify-content: center;
     background: var(--accent-soft);
     color: var(--accent);
-    font-size: 2rem;
-    font-weight: 700;
+    font-size: 2.2rem;
+    font-weight: 800;
   }
 
   .writer-meta {
     flex: 1;
 
+    .online-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.1rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+    }
+
     .writer-title {
       font-size: 1.6rem;
-      margin: 0 0 0.2rem;
+      font-weight: 850;
+      margin: 0 0 0.3rem;
+      color: var(--ink);
     }
 
     .bio {
-      margin: 0 0 0.5rem;
+      margin: 0 0 1rem;
       font-size: 0.95rem;
+      line-height: 2;
+      color: var(--ink-soft);
     }
   }
 }
 
+.writer-quick-stats {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.dashboard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.2rem 0.8rem;
+  border-radius: 6px;
+  background: var(--line-light);
+  border: 1px solid var(--line);
+  color: var(--ink);
+
+  &.likes-num {
+    background: var(--heart-bg);
+    border-color: rgba(230, 57, 70, 0.12);
+    color: var(--heart);
+  }
+}
+
+// ---------- Layout Structure ----------
+
 .layout {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2.5rem;
 }
 
-.columns-section {
-  padding: 1.5rem;
+// ---------- Modern Column Section / Listings ----------
+
+.columns-dashboard-list {
+  padding: 2.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius);
 
   .section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 1.2rem;
 
     .section-title {
-      font-size: 1.3rem;
-      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 850;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
   }
 }
 
+.add-column-btn {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  &:hover {
+    background: var(--accent-hover);
+  }
+}
+
+// ---------- Upgrade Table Design ----------
+
 .table-wrapper {
   overflow-x: auto;
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius-sm);
 }
 
 .dashboard-table {
   width: 100%;
   border-collapse: collapse;
   text-align: right;
-  line-height: 2;
+  line-height: 2.2;
 
   th, td {
-    padding: 0.8rem 1rem;
-    border-bottom: 1px solid var(--line);
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--line-light);
+    vertical-align: middle;
   }
 
   th {
-    font-weight: 700;
+    font-weight: 800;
     color: var(--ink-soft);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    background: var(--line-light);
+    white-space: nowrap;
   }
 
   td {
-    font-size: 0.95rem;
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  .table-row {
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: var(--line-light);
+    }
   }
 
   tr:last-child td {
@@ -106,35 +269,128 @@
 .column-title-link {
   color: var(--accent);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 1rem;
+  transition: color 0.2s ease;
 
   &:hover {
+    color: var(--accent-hover);
     text-decoration: underline;
   }
 }
 
-.action-buttons {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+.heart-stat {
+  font-weight: 700;
+  color: var(--heart);
 }
 
-// Form styling
-.form-card {
-  padding: 1.5rem;
-  margin-top: 2rem;
+.comment-stat {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+
+  .btn {
+    padding: 0.25rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}
+
+// ---------- Composers/Editor Form Styling ----------
+
+.column-editor-form {
+  padding: 2.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
 
   .form-title {
-    font-size: 1.3rem;
-    margin: 0 0 1.5rem;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 0.5rem;
+    font-size: 1.4rem;
+    font-weight: 850;
+    margin: 0 0 1.8rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--line-light);
+    padding-bottom: 0.8rem;
+  }
+
+  .field-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 250px;
+    line-height: 2.2;
   }
 
   .form-actions {
     display: flex;
-    gap: 0.75rem;
+    gap: 1rem;
     justify-content: flex-end;
-    margin-top: 1.5rem;
+    margin-top: 2rem;
+    border-top: 1px solid var(--line-light);
+    padding-top: 1.5rem;
+  }
+}
+
+// ---------- Slide Down Animations ----------
+
+.animate-slide-down {
+  animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// Empty state placeholders
+.no-columns-yet {
+  text-align: center;
+  padding: 4rem 2rem;
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .main-text {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  .sub-text {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .writer-head-dashboard {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.5rem;
+  }
+
+  .columns-dashboard-list {
+    padding: 1.5rem;
+  }
+
+  .column-editor-form {
+    padding: 1.5rem;
   }
 }

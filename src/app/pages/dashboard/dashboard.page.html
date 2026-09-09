@@ -1,57 +1,83 @@
-<h1 class="page-title">رائٹر ڈیش بورڈ</h1>
-<p class="page-sub">اپنے کالم شائع کریں، ان میں ترمیم کریں یا حذف کریں۔</p>
+<header class="dashboard-hero">
+  <div class="hero-content">
+    <div class="hero-tag">تخلیقی مرکز</div>
+    <h1 class="page-title">رائٹر ڈیش بورڈ</h1>
+    <p class="page-sub">اپنے شاہکار کالم یہاں تحریر کریں، ان میں ترمیم کریں یا انہیں شائع کریں۔</p>
+  </div>
+</header>
 
 @if (!auth.ready()) {
   <div class="writing-loader">
     <span class="hand">✍️</span>
-    <span class="text">لوڈ ہو رہا ہے…</span>
+    <span class="text">آپ کے تخلیقی گوشے کو سجایا جا رہا ہے…</span>
   </div>
 } @else if (!auth.isWriter()) {
-  <div class="error-banner">آپ کو اس صفحے تک رسائی حاصل نہیں ہے۔</div>
+  <div class="error-banner card-styled-error">
+    <span class="error-icon">⚠️</span>
+    <span class="error-text">معذرت! آپ کو اس صفحے تک رسائی حاصل نہیں ہے۔ یہ ڈیش بورڈ صرف رجسٹرڈ کالم نگاروں کے لیے مخصوص ہے۔</span>
+  </div>
 } @else {
   <!-- Admin writer selection dropdown -->
   @if (auth.isAdmin()) {
-    <div class="card select-card">
-      <label for="writer-select"><strong>کالم نگار منتخب کریں (ایڈمن اختیار):</strong></label>
-      <select id="writer-select" [ngModel]="activeWriterId()" (ngModelChange)="activeWriterId.set($event)">
-        <option [value]="null" disabled>کالم نگار منتخب کریں…</option>
-        @for (w of writersList.value() ?? []; track w.id) {
-          <option [value]="w.id">{{ w.name }}</option>
-        }
-      </select>
+    <div class="card select-card admin-special-card">
+      <div class="admin-badge">ایڈمن اختیار</div>
+      <label for="writer-select" class="field-label">
+        <span class="icon">👥</span>
+        <strong>کالم نگار منتخب کریں:</strong>
+      </label>
+      <div class="select-wrapper">
+        <select id="writer-select" [ngModel]="activeWriterId()" (ngModelChange)="activeWriterId.set($event)">
+          <option [value]="null" disabled>کالم نگار منتخب کریں…</option>
+          @for (w of writersList.value() ?? []; track w.id) {
+            <option [value]="w.id">{{ w.name }}</option>
+          }
+        </select>
+        <span class="select-arrow">▼</span>
+      </div>
     </div>
   }
 
   @if (!selectedWriterId()) {
-    <div class="empty card">
-      <p>آپ کا اکاؤنٹ کسی کالم نگار پروفائل سے منسلک نہیں ہے۔</p>
-      <p class="muted small">براہِ کرم ایڈمن سے رابطہ کریں یا ایڈمن پینل سے اپنا اکاؤنٹ منسلک کریں۔</p>
+    <div class="empty card no-connection-card">
+      <div class="empty-icon">🔌</div>
+      <p class="main-text">آپ کا اکاؤنٹ کسی کالم نگار پروفائل سے منسلک نہیں ہے۔</p>
+      <p class="muted small sub-text">براہِ کرم ایڈمنسٹریٹر سے رابطہ کریں یا ایڈمن پینل سے اپنا اکاؤنٹ کالم نگار کی پروفائل کے ساتھ منسلک کریں۔</p>
     </div>
   } @else {
-    <header class="writer-head card">
-      @if (writer.value()?.photoURL) {
-        <img class="avatar" [src]="writer.value()?.photoURL" [alt]="writer.value()?.name" />
-      } @else {
-        <span class="avatar avatar-fallback">{{ (writer.value()?.name || '؟').charAt(0) }}</span>
-      }
+    <header class="writer-head card writer-head-dashboard">
+      <div class="avatar-container">
+        @if (writer.value()?.photoURL) {
+          <img class="avatar" [src]="writer.value()?.photoURL" [alt]="writer.value()?.name" />
+        } @else {
+          <span class="avatar avatar-fallback">{{ (writer.value()?.name || '؟').charAt(0) }}</span>
+        }
+        <span class="avatar-decoration"></span>
+      </div>
       <div class="writer-meta">
+        <div class="online-status">رائٹر پروفائل</div>
         <h2 class="writer-title">{{ writer.value()?.name || 'لوڈ ہو رہا ہے…' }}</h2>
         @if (writer.value()?.bio) {
           <p class="muted bio">{{ writer.value()?.bio }}</p>
         }
-        <p class="muted small">
-          <span>{{ writer.value()?.columnCount || 0 }} کالم</span>
-          <span>·</span>
-          <span>♥ {{ writer.value()?.likeCount || 0 }} پسند</span>
-        </p>
+        <div class="writer-quick-stats">
+          <span class="dashboard-badge columns-num">
+            <span class="icon">✍️</span>
+            <span>{{ writer.value()?.columnCount || 0 }} کالم</span>
+          </span>
+          <span class="dashboard-badge likes-num">
+            <span class="icon">♥</span>
+            <span>{{ writer.value()?.likeCount || 0 }} پسندیدہ</span>
+          </span>
+        </div>
       </div>
     </header>
 
     <div class="layout">
       <!-- Add/Edit form card -->
       @if (showForm()) {
-        <div class="card form-card">
+        <div class="card form-card column-editor-form animate-slide-down">
           <h3 class="form-title">
+            <span class="icon">🖋️</span>
             {{ editingColumnId() ? 'کالم میں ترمیم کریں' : 'نیا کالم شائع کریں' }}
           </h3>
 
@@ -61,37 +87,41 @@
 
           <form (ngSubmit)="saveColumn()">
             <div class="field">
-              <label for="col-title">کالم کا عنوان</label>
+              <label for="col-title" class="field-label">کالم کا عنوان</label>
               <input
                 type="text"
                 id="col-title"
                 name="title"
                 [ngModel]="colTitle()"
                 (ngModelChange)="colTitle.set($event)"
-                placeholder="کالم کا عنوان یہاں لکھیں…"
+                placeholder="دلکش اور بامعنی عنوان تحریر کریں…"
                 required
               />
             </div>
 
             <div class="field">
-              <label for="col-body">کالم کا متن</label>
+              <label for="col-body" class="field-label">کالم کا متن</label>
               <textarea
                 id="col-body"
                 name="body"
                 rows="12"
                 [ngModel]="colBody()"
                 (ngModelChange)="colBody.set($event)"
-                placeholder="کالم کا متن یہاں لکھیں…"
+                placeholder="اپنے خیالات اور الفاظ یہاں بکھیریں…"
                 required
               ></textarea>
             </div>
 
             <div class="form-actions">
-              <button type="button" class="btn ghost" (click)="cancelForm()" [disabled]="busy()">
+              <button type="button" class="btn ghost cancel-button" (click)="cancelForm()" [disabled]="busy()">
                 منسوخ کریں
               </button>
-              <button type="submit" class="btn" [disabled]="busy() || !colTitle().trim() || !colBody().trim()">
-                {{ busy() ? 'انتظار کریں…' : 'شائع کریں' }}
+              <button type="submit" class="btn submit-button" [disabled]="busy() || !colTitle().trim() || !colBody().trim()">
+                @if (busy()) {
+                  <span>محفوظ ہو رہا ہے…</span>
+                } @else {
+                  <span>{{ editingColumnId() ? 'ترمیم محفوظ کریں' : 'کالم شائع کریں' }}</span>
+                }
               </button>
             </div>
           </form>
@@ -99,18 +129,23 @@
       }
 
       <!-- Column list section -->
-      <section class="columns-section card">
+      <section class="columns-section card columns-dashboard-list">
         <div class="section-header">
-          <h3 class="section-title">آپ کے کالم</h3>
+          <h3 class="section-title">
+            <span class="icon">📋</span>
+            آپ کے شائع شدہ کالم
+          </h3>
           @if (!showForm()) {
-            <button type="button" class="btn" (click)="startAdd()">نیا کالم لکھیں</button>
+            <button type="button" class="btn add-column-btn" (click)="startAdd()">
+              <span class="icon">+</span> نیا کالم لکھیں
+            </button>
           }
         </div>
 
         @if (columns.isLoading()) {
           <div class="writing-loader">
             <span class="hand">✍️</span>
-            <span class="text">لوڈ ہو رہا ہے…</span>
+            <span class="text">کالمز کی فہرست تیار ہو رہی ہے…</span>
           </div>
         } @else if (columns.value()?.length) {
           <div class="table-wrapper">
@@ -121,24 +156,28 @@
                   <th>شائع شدہ تاریخ</th>
                   <th>پسندیدگی</th>
                   <th>تبصرے</th>
-                  <th>عمل</th>
+                  <th>عمل (کارروائی)</th>
                 </tr>
               </thead>
               <tbody>
                 @for (col of columns.value(); track col.id) {
-                  <tr>
-                    <td>
+                  <tr class="table-row">
+                    <td class="col-title-td">
                       <a [routerLink]="['/writer', col.writerId, 'column', col.id]" class="column-title-link">
                         {{ col.title }}
                       </a>
                     </td>
-                    <td>{{ col.createdAt | urduDate }}</td>
-                    <td>♥ {{ col.likeCount }}</td>
-                    <td>{{ col.commentCount }}</td>
-                    <td>
+                    <td class="col-date-td">{{ col.createdAt | urduDate }}</td>
+                    <td class="col-likes-td">
+                      <span class="heart-stat">♥ {{ col.likeCount }}</span>
+                    </td>
+                    <td class="col-comments-td">
+                      <span class="comment-stat">💬 {{ col.commentCount }}</span>
+                    </td>
+                    <td class="col-actions-td">
                       <div class="action-buttons">
-                        <button type="button" class="btn ghost small" (click)="startEdit(col)">ترمیم</button>
-                        <button type="button" class="btn danger small" (click)="deleteColumn(col.id)" [disabled]="busy()">حذف</button>
+                        <button type="button" class="btn ghost small edit-btn" (click)="startEdit(col)">ترمیم</button>
+                        <button type="button" class="btn danger small delete-btn" (click)="deleteColumn(col.id)" [disabled]="busy()">حذف</button>
                       </div>
                     </td>
                   </tr>
@@ -147,7 +186,11 @@
             </table>
           </div>
         } @else {
-          <div class="empty">ابھی تک کوئی کالم شائع نہیں کیا گیا۔ شروع کرنے کے لیے نیا کالم لکھیں!</div>
+          <div class="empty no-columns-yet">
+            <div class="empty-icon">📭</div>
+            <p class="main-text">ابھی تک آپ کا کوئی کالم شائع نہیں کیا گیا۔</p>
+            <p class="sub-text">علم و آگہی کے اس سفر کا آغاز کرنے کے لیے اپنا پہلا کالم تحریر فرمائیں۔</p>
+          </div>
         }
       </section>
     </div>

@@ -1,27 +1,49 @@
 @if (writer.isLoading()) {
   <div class="writing-loader">
     <span class="hand">✍️</span>
-    <span class="text">لوڈ ہو رہا ہے…</span>
+    <span class="text">ادبی خزینہ تیار کیا جا رہا ہے…</span>
   </div>
 } @else if (!writer.value()) {
-  <div class="empty">یہ کالم نگار موجود نہیں۔ <a routerLink="/">واپس جائیں</a></div>
+  <div class="empty-state-card card">
+    <div class="empty-icon">⚠️</div>
+    <h2 class="empty-title">معذرت خواہ ہیں!</h2>
+    <p class="empty-desc">یہ کالم نگار ہماری فہرست میں تلاش نہیں کیے جا سکے۔</p>
+    <a class="btn" routerLink="/">بزمِ مصنفین میں واپس جائیں</a>
+  </div>
 } @else {
-  <header class="writer-head card">
-    @if (writer.value()!.photoURL) {
-      <img class="avatar" [src]="writer.value()!.photoURL" [alt]="writer.value()!.name" />
-    } @else {
-      <span class="avatar avatar-fallback">{{ writer.value()!.name.charAt(0) }}</span>
-    }
-    <div class="writer-meta">
-      <h1 class="page-title">{{ writer.value()!.name }}</h1>
-      @if (writer.value()!.bio) {
-        <p class="muted bio">{{ writer.value()!.bio }}</p>
-      }
-      <p class="muted small">
-        <span class="likes">♥ {{ writer.value()!.likeCount }} پسند</span>
-        <span>·</span>
-        <span>{{ writer.value()!.columnCount }} کالم</span>
-      </p>
+  <!-- Refined Writer Profile Header -->
+  <header class="writer-profile-head card">
+    <div class="header-overlay"></div>
+    <div class="writer-profile-main">
+      <div class="avatar-wrapper">
+        @if (writer.value()!.photoURL) {
+          <img class="avatar" [src]="writer.value()!.photoURL" [alt]="writer.value()!.name" />
+        } @else {
+          <span class="avatar avatar-fallback">{{ writer.value()!.name.charAt(0) }}</span>
+        }
+        <span class="status-dot"></span>
+      </div>
+
+      <div class="writer-profile-meta">
+        <div class="role-badge">صاحبِ قلم</div>
+        <h1 class="page-title writer-name">{{ writer.value()!.name }}</h1>
+        @if (writer.value()!.bio) {
+          <p class="writer-bio">{{ writer.value()!.bio }}</p>
+        }
+
+        <div class="writer-stats-badges">
+          <span class="stat-badge likes-badge">
+            <span class="badge-icon">♥</span>
+            <span class="badge-label">پسندیدگی:</span>
+            <span class="badge-val">{{ writer.value()!.likeCount }}</span>
+          </span>
+          <span class="stat-badge columns-badge">
+            <span class="badge-icon">✍️</span>
+            <span class="badge-label">شائع شدہ کالم:</span>
+            <span class="badge-val">{{ writer.value()!.columnCount }}</span>
+          </span>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -30,114 +52,163 @@
   }
 
   <div class="layout">
-    <!-- Column list -->
-    <aside class="column-list card">
-      <h2 class="side-title">کالم</h2>
+    <!-- Clean, Sticky Column Directory Sidebar -->
+    <aside class="column-list-sidebar card">
+      <h3 class="sidebar-headline">
+        <span class="side-accent-bar"></span>
+        سلسلۂ مضامین
+      </h3>
+
       @if (columns.isLoading()) {
-        <div class="writing-loader small" style="padding: 1rem 0.5rem;">
-          <span class="hand" style="font-size: 1.8rem; margin-bottom: 0.2rem;">✍️</span>
-          <span class="text" style="font-size: 0.8rem;">لوڈ ہو رہا ہے…</span>
+        <div class="writing-loader small" style="padding: 1.5rem 0.5rem;">
+          <span class="hand" style="font-size: 2rem; margin-bottom: 0.2rem;">✍️</span>
+          <span class="text" style="font-size: 0.85rem;">مضامین تلاش ہو رہے ہیں…</span>
         </div>
       } @else if (columns.value()?.length) {
-        <ul>
+        <ul class="sidebar-menu">
           @for (column of columns.value(); track column.id) {
-            <li>
+            <li class="sidebar-item">
               <button
                 type="button"
                 class="column-link"
                 [class.active]="column.id === selected()?.id"
                 (click)="select(column.id)"
               >
+                <span class="column-link-indicator"></span>
                 <span class="column-link-title">{{ column.title }}</span>
                 <span class="column-link-meta">
-                  {{ column.createdAt | urduDate }} · ♥ {{ column.likeCount }}
+                  <span class="date">{{ column.createdAt | urduDate }}</span>
+                  <span class="dot">·</span>
+                  <span class="likes">♥ {{ column.likeCount }}</span>
                 </span>
               </button>
             </li>
           }
         </ul>
       } @else {
-        <p class="muted small pad">ابھی کوئی کالم شائع نہیں ہوا۔</p>
+        <div class="empty-sidebar-state">
+          <p class="muted small pad">ابھی کوئی مضمون شائع نہیں کیا گیا۔</p>
+        </div>
       }
     </aside>
 
-    <!-- Selected / latest column -->
-    <section class="reader">
+    <!-- Column Reader Workspace -->
+    <section class="reader-workspace">
       @if (selected(); as column) {
-        <article class="column card">
-          <h2 class="column-title">{{ column.title }}</h2>
-          <p class="muted small column-date">{{ column.createdAt | urduDate }}</p>
+        <article class="column-container card">
+          <header class="column-header">
+            <div class="column-meta-tag">تازہ ترین تحریر</div>
+            <h2 class="column-title">{{ column.title }}</h2>
+            <div class="column-date-badge">
+              <span class="icon">📅</span>
+              <span class="date">{{ column.createdAt | urduDate }}</span>
+            </div>
+          </header>
+
           <div class="column-body">{{ column.body }}</div>
 
-          <footer class="column-actions">
+          <footer class="column-footer-actions">
             <button
               type="button"
-              class="heart"
-              [class.on]="isLiked()"
+              class="heart-button"
+              [class.liked-state]="isLiked()"
               [attr.aria-pressed]="isLiked()"
               aria-label="پسند کریں"
               (click)="toggleLike()"
             >
-              {{ isLiked() ? '♥' : '♡' }} <span>{{ likeCount() }}</span>
+              <span class="heart-symbol">{{ isLiked() ? '♥' : '♡' }}</span>
+              <span class="button-label">پسندیدہ تحریر</span>
+              <span class="likes-counter">{{ likeCount() }}</span>
             </button>
-            <span class="muted small">{{ column.commentCount }} تبصرے</span>
+
+            <div class="comments-quick-counter">
+              <span class="icon">💬</span>
+              <span class="count">{{ column.commentCount }} تبصرے</span>
+            </div>
           </footer>
         </article>
 
-        <!-- Comments -->
-        <section class="comments card">
-          <h3 class="side-title">تبصرے</h3>
+        <!-- Luxurious, Modern Comments Section -->
+        <section class="comments-section card">
+          <h3 class="comments-headline">
+            <span class="side-accent-bar"></span>
+            قارئین کی آراء
+          </h3>
 
           @if (auth.isLoggedIn()) {
-            <form class="comment-form" (ngSubmit)="submitComment()">
-              <textarea
-                rows="3"
-                placeholder="اپنی رائے لکھیں…"
-                [ngModel]="commentText()"
-                (ngModelChange)="commentText.set($event)"
-                name="comment"
-              ></textarea>
-              <button type="submit" class="btn" [disabled]="busy() || !commentText().trim()">
-                {{ busy() ? 'بھیجا جا رہا ہے…' : 'تبصرہ بھیجیں' }}
-              </button>
+            <form class="comment-submission-form" (ngSubmit)="submitComment()">
+              <div class="form-body">
+                <textarea
+                  rows="3"
+                  placeholder="اس کالم پر اپنی گراں قدر رائے کا اظہار کریں…"
+                  [ngModel]="commentText()"
+                  (ngModelChange)="commentText.set($event)"
+                  name="comment"
+                  required
+                ></textarea>
+              </div>
+              <div class="form-footer">
+                <button type="submit" class="btn" [disabled]="busy() || !commentText().trim()">
+                  @if (busy()) {
+                    <span class="busy-dot"></span>
+                    <span>تبصرہ محفوظ کیا جا رہا ہے…</span>
+                  } @else {
+                    <span>تبصرہ ارسال کریں</span>
+                  }
+                </button>
+              </div>
             </form>
           } @else {
-            <p class="muted small pad">تبصرہ کرنے کے لیے <a routerLink="/login">لاگ ان</a> کریں۔</p>
+            <div class="comment-login-alert">
+              <p class="alert-text">اپنی گراں قدر رائے کے اظہار کے لیے لاگ ان کرنا ضروری ہے۔</p>
+              <a class="btn ghost btn-sm" routerLink="/login">لاگ ان فرمائیں</a>
+            </div>
           }
 
           @if (comments.isLoading()) {
-            <div class="writing-loader small" style="padding: 1rem 0.5rem;">
-              <span class="hand" style="font-size: 1.8rem; margin-bottom: 0.2rem;">✍️</span>
-              <span class="text" style="font-size: 0.8rem;">لوڈ ہو رہا ہے…</span>
+            <div class="writing-loader small" style="padding: 1.5rem 0.5rem;">
+              <span class="hand" style="font-size: 2rem; margin-bottom: 0.2rem;">✍️</span>
+              <span class="text" style="font-size: 0.85rem;">آراء لوڈ کی جا رہی ہیں…</span>
             </div>
           } @else if (comments.value()?.length) {
-            <ul class="comment-list">
+            <ul class="comments-feed">
               @for (comment of comments.value(); track comment.id) {
-                <li class="comment">
-                  @if (comment.photoURL) {
-                    <img class="comment-avatar" [src]="comment.photoURL" alt="" />
-                  } @else {
-                    <span class="comment-avatar avatar-fallback">{{ (comment.displayName || '؟').charAt(0) }}</span>
-                  }
-                  <div class="comment-body">
-                    <p class="comment-head">
-                      <strong>{{ comment.displayName || 'گمنام' }}</strong>
-                      <span class="muted small">{{ comment.createdAt | urduDate }}</span>
+                <li class="comment-bubble">
+                  <div class="comment-avatar-container">
+                    @if (comment.photoURL) {
+                      <img class="comment-avatar" [src]="comment.photoURL" alt="" />
+                    } @else {
+                      <span class="comment-avatar avatar-fallback">{{ (comment.displayName || '؟').charAt(0) }}</span>
+                    }
+                  </div>
+
+                  <div class="comment-content-bubble">
+                    <header class="comment-header">
+                      <div class="commenter-info">
+                        <strong class="commenter-name">{{ comment.displayName || 'عام قاری' }}</strong>
+                        <span class="comment-date">{{ comment.createdAt | urduDate }}</span>
+                      </div>
                       @if (canDeleteComment(comment.uid)) {
-                        <button type="button" class="btn danger small" (click)="deleteComment(comment.id)">حذف</button>
+                        <button type="button" class="btn danger small delete-comment-btn" (click)="deleteComment(comment.id)">حذف کریں</button>
                       }
-                    </p>
+                    </header>
                     <p class="comment-text">{{ comment.text }}</p>
                   </div>
                 </li>
               }
             </ul>
           } @else {
-            <p class="muted small pad">ابھی کوئی تبصرہ نہیں۔ پہلا تبصرہ آپ کا ہو!</p>
+            <div class="no-comments-placeholder">
+              <p class="placeholder-text">اس تحریر پر ابھی کوئی تبصرہ نہیں کیا گیا۔ پہلی قیمتی رائے آپ کی جانب سے ہو!</p>
+            </div>
           }
         </section>
       } @else if (!columns.isLoading()) {
-        <div class="empty card">اس کالم نگار کا کوئی کالم دستیاب نہیں۔</div>
+        <div class="empty-state-card card">
+          <div class="empty-icon">📝</div>
+          <h2 class="empty-title">کوئی تحریر موجود نہیں</h2>
+          <p class="empty-desc">کالم نگار نے ابھی تک کوئی کالم شائع نہیں کیا۔</p>
+        </div>
       }
     </section>
   </div>

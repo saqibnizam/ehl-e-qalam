@@ -1,36 +1,57 @@
-<h1 class="page-title">کالم نگار</h1>
-<p class="page-sub">کسی کالم نگار کو منتخب کریں اور اُن کے کالم پڑھیں۔</p>
+<header class="directory-hero">
+  <div class="hero-content">
+    <div class="hero-tag">بزمِ مصنفین</div>
+    <h1 class="page-title hero-title">اہلِ قلم کالم نگار</h1>
+    <p class="page-sub hero-sub">اردو ادب و صحافت کے چنیدہ کالم نگاروں کے شاہکار کالم۔ کسی کالم نگار کا انتخاب کریں اور علم و فکر کی شاہراہ پر سفر شروع کریں۔</p>
+  </div>
+</header>
 
 @if (writers.isLoading()) {
   <div class="writing-loader">
     <span class="hand">✍️</span>
-    <span class="text">لوڈ ہو رہا ہے…</span>
+    <span class="text">علم و ہنر کے ستارے سجائے جا رہے ہیں…</span>
   </div>
 } @else if (writers.error()) {
-  <div class="error-banner">کالم نگار لوڈ نہیں ہو سکے۔ براہِ کرم دوبارہ کوشش کریں۔</div>
+  <div class="error-banner">کالم نگاروں کی فہرست لوڈ کرنے میں کچھ رکاوٹ پیش آئی۔ براہِ کرم دوبارہ کوشش فرمائیں۔</div>
 } @else if (writers.value()?.length) {
   <div class="writer-grid">
     @for (writer of writers.value(); track writer.id) {
       <a class="writer-card card" [routerLink]="['/writer', writer.id]">
-        @if (writer.photoURL) {
-          <img class="avatar" [src]="writer.photoURL" [alt]="writer.name" loading="lazy" />
-        } @else {
-          <span class="avatar avatar-fallback">{{ initials(writer.name) }}</span>
-        }
+        <div class="avatar-container">
+          @if (writer.photoURL) {
+            <img class="avatar" [src]="writer.photoURL" [alt]="writer.name" loading="lazy" />
+          } @else {
+            <span class="avatar avatar-fallback">{{ initials(writer.name) }}</span>
+          }
+          <div class="avatar-ring"></div>
+        </div>
 
-        <span class="writer-name">{{ writer.name }}</span>
+        <h3 class="writer-name">{{ writer.name }}</h3>
 
         @if (writer.tagline) {
-          <span class="writer-bio">{{ writer.tagline }}</span>
+          <p class="writer-bio">{{ writer.tagline }}</p>
+        } @else {
+          <p class="writer-bio writer-bio-placeholder">صاحبِ قلم، کالم نگار</p>
         }
 
-        <span class="writer-stats">
-          <span class="stat likes">♥ {{ writer.likeCount }}</span>
-          <span class="stat">{{ writer.columnCount }} کالم</span>
-        </span>
+        <div class="writer-footer">
+          <div class="writer-stats">
+            <span class="stat likes">
+              <span class="heart-icon">♥</span>
+              <span class="stat-num">{{ writer.likeCount }}</span>
+            </span>
+            <span class="divider">·</span>
+            <span class="stat columns">
+              <span class="stat-num">{{ writer.columnCount }}</span> کالم
+            </span>
+          </div>
+          <span class="read-more-indicator">کالم پڑھیں ←</span>
+        </div>
       </a>
     }
   </div>
 } @else {
-  <div class="empty">ابھی کوئی کالم نگار شامل نہیں کیا گیا۔</div>
+  <div class="empty">
+    <p>ابھی کوئی کالم نگار اس محفل میں شامل نہیں ہوا۔</p>
+  </div>
 }
